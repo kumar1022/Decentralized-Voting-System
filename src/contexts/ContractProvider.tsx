@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useReducer, ReactNode, useCallback } from 'react';
 import { ethers } from 'ethers';
 import { useWallet } from './WalletProvider';
-import { Proposal, ContractState, ProposalResults, VoterRegistration } from '@/types';
+import { Proposal, ContractState, ProposalResults } from '@/types';
+import { getErrorMessage } from '@/lib/utils';
 import toast from 'react-hot-toast';
 
 // Contract ABI - simplified for key functions
@@ -141,9 +142,9 @@ export function ContractProvider({ children }: ContractProviderProps) {
       } else {
         throw new Error('Transaction failed');
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error('Transaction error:', error);
-      const errorMessage = error.reason || error.message || 'Transaction failed';
+      const errorMessage = getErrorMessage(error, 'Transaction failed');
       dispatch({ type: 'SET_ERROR', payload: errorMessage });
       toast.error(errorMessage);
       return false;
@@ -171,7 +172,7 @@ export function ContractProvider({ children }: ContractProviderProps) {
       if (success) {
         // Get the proposal ID from the transaction receipt
         const receipt = await tx.wait();
-        const event = receipt?.logs.find((log: any) => {
+        const event = receipt?.logs.find((log: ethers.Log) => {
           try {
             const parsedLog = contract.interface.parseLog(log);
             return parsedLog?.name === 'ProposalCreated';
@@ -186,8 +187,8 @@ export function ContractProvider({ children }: ContractProviderProps) {
         }
       }
       return null;
-    } catch (error: any) {
-      dispatch({ type: 'SET_ERROR', payload: error.message });
+    } catch (error) {
+      dispatch({ type: 'SET_ERROR', payload: getErrorMessage(error) });
       return null;
     }
   };
@@ -225,8 +226,8 @@ export function ContractProvider({ children }: ContractProviderProps) {
         tx,
         `Vote ${voteChoice ? 'YES' : 'NO'} cast successfully!`
       );
-    } catch (error: any) {
-      dispatch({ type: 'SET_ERROR', payload: error.message });
+    } catch (error) {
+      dispatch({ type: 'SET_ERROR', payload: getErrorMessage(error) });
       return false;
     } finally {
       dispatch({ type: 'SET_LOADING', payload: false });
@@ -239,8 +240,8 @@ export function ContractProvider({ children }: ContractProviderProps) {
       const tx = contract.endProposal(proposalId);
       
       return await handleTransaction(tx, 'Proposal ended successfully!');
-    } catch (error: any) {
-      dispatch({ type: 'SET_ERROR', payload: error.message });
+    } catch (error) {
+      dispatch({ type: 'SET_ERROR', payload: getErrorMessage(error) });
       return false;
     }
   };
@@ -262,7 +263,7 @@ export function ContractProvider({ children }: ContractProviderProps) {
         creator: result[8],
         category: result[9],
       };
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error fetching proposal:', error);
       return null;
     }
@@ -272,8 +273,8 @@ export function ContractProvider({ children }: ContractProviderProps) {
     try {
       const contract = getReadOnlyContract();
       const result = await contract.getActiveProposals();
-      return result.map((id: any) => Number(id));
-    } catch (error: any) {
+      return result.map((id: bigint) => Number(id));
+    } catch (error) {
       console.error('Error fetching active proposals:', error);
       return [];
     }
@@ -283,8 +284,8 @@ export function ContractProvider({ children }: ContractProviderProps) {
     try {
       const contract = getReadOnlyContract();
       const result = await contract.getAllProposals();
-      return result.map((id: any) => Number(id));
-    } catch (error: any) {
+      return result.map((id: bigint) => Number(id));
+    } catch (error) {
       console.error('Error fetching all proposals:', error);
       return [];
     }
@@ -302,7 +303,7 @@ export function ContractProvider({ children }: ContractProviderProps) {
         yesPercentage: Number(result[3]),
         noPercentage: Number(result[4]),
       };
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error fetching proposal results:', error);
       return null;
     }
@@ -315,8 +316,8 @@ export function ContractProvider({ children }: ContractProviderProps) {
       const tx = contract.registerVoter(voterAddress);
       
       return await handleTransaction(tx, 'Voter registered successfully!');
-    } catch (error: any) {
-      dispatch({ type: 'SET_ERROR', payload: error.message });
+    } catch (error) {
+      dispatch({ type: 'SET_ERROR', payload: getErrorMessage(error) });
       return false;
     }
   };
@@ -327,8 +328,8 @@ export function ContractProvider({ children }: ContractProviderProps) {
       const tx = contract.registerVoters(voterAddresses);
       
       return await handleTransaction(tx, `${voterAddresses.length} voters registered successfully!`);
-    } catch (error: any) {
-      dispatch({ type: 'SET_ERROR', payload: error.message });
+    } catch (error) {
+      dispatch({ type: 'SET_ERROR', payload: getErrorMessage(error) });
       return false;
     }
   };
@@ -339,8 +340,8 @@ export function ContractProvider({ children }: ContractProviderProps) {
       const tx = contract.unregisterVoter(voterAddress);
       
       return await handleTransaction(tx, 'Voter unregistered successfully!');
-    } catch (error: any) {
-      dispatch({ type: 'SET_ERROR', payload: error.message });
+    } catch (error) {
+      dispatch({ type: 'SET_ERROR', payload: getErrorMessage(error) });
       return false;
     }
   };
@@ -349,7 +350,7 @@ export function ContractProvider({ children }: ContractProviderProps) {
     try {
       const contract = getReadOnlyContract();
       return await contract.isRegisteredVoter(address);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error checking voter registration:', error);
       return false;
     }
@@ -359,7 +360,7 @@ export function ContractProvider({ children }: ContractProviderProps) {
     try {
       const contract = getReadOnlyContract();
       return await contract.hasVoted(proposalId, address);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error checking vote status:', error);
       return false;
     }
@@ -370,7 +371,7 @@ export function ContractProvider({ children }: ContractProviderProps) {
     try {
       const contract = getReadOnlyContract();
       return await contract.isAdmin(address);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error checking admin status:', error);
       return false;
     }
@@ -382,8 +383,8 @@ export function ContractProvider({ children }: ContractProviderProps) {
       const tx = contract.addAdmin(adminAddress);
       
       return await handleTransaction(tx, 'Admin added successfully!');
-    } catch (error: any) {
-      dispatch({ type: 'SET_ERROR', payload: error.message });
+    } catch (error) {
+      dispatch({ type: 'SET_ERROR', payload: getErrorMessage(error) });
       return false;
     }
   };
@@ -394,8 +395,8 @@ export function ContractProvider({ children }: ContractProviderProps) {
       const tx = contract.removeAdmin(adminAddress);
       
       return await handleTransaction(tx, 'Admin removed successfully!');
-    } catch (error: any) {
-      dispatch({ type: 'SET_ERROR', payload: error.message });
+    } catch (error) {
+      dispatch({ type: 'SET_ERROR', payload: getErrorMessage(error) });
       return false;
     }
   };

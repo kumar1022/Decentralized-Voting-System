@@ -63,15 +63,24 @@ export function formatEther(wei: string | number, decimals = 4): string {
   return value.toFixed(decimals);
 }
 
-export function debounce<T extends (...args: any[]) => any>(
-  func: T,
+export function debounce<A extends unknown[]>(
+  func: (...args: A) => void,
   delay: number
-): (...args: Parameters<T>) => void {
-  let timeoutId: NodeJS.Timeout;
-  return (...args: Parameters<T>) => {
+): (...args: A) => void {
+  let timeoutId: ReturnType<typeof setTimeout>;
+  return (...args: A) => {
     clearTimeout(timeoutId);
     timeoutId = setTimeout(() => func(...args), delay);
   };
+}
+
+export function getErrorMessage(error: unknown, fallback = 'Unknown error'): string {
+  if (error && typeof error === 'object') {
+    const { reason, message } = error as { reason?: unknown; message?: unknown };
+    if (typeof reason === 'string' && reason) return reason;
+    if (typeof message === 'string' && message) return message;
+  }
+  return typeof error === 'string' && error ? error : fallback;
 }
 
 export function generateId(): string {

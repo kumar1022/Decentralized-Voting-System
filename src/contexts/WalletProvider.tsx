@@ -144,11 +144,11 @@ export function WalletProvider({ children }: WalletProviderProps) {
           await switchToSepolia();
         }
       }
-    } catch (error: any) {
+    } catch (error) {
       dispatch({ type: 'SET_CONNECTING', payload: false });
       console.error('Error connecting wallet:', error);
       
-      if (error.code === 4001) {
+      if ((error as { code?: number }).code === 4001) {
         toast.error('Please connect to MetaMask.');
       } else {
         toast.error('Failed to connect wallet. Please try again.');
@@ -171,11 +171,11 @@ export function WalletProvider({ children }: WalletProviderProps) {
         method: 'wallet_switchEthereumChain',
         params: [{ chainId: SEPOLIA_CONFIG.chainId }],
       });
-    } catch (switchError: any) {
+    } catch (switchError) {
       // This error code indicates that the chain has not been added to MetaMask
-      if (switchError.code === 4902) {
+      if ((switchError as { code?: number }).code === 4902) {
         try {
-          await window.ethereum.request({
+          await window.ethereum?.request({
             method: 'wallet_addEthereumChain',
             params: [SEPOLIA_CONFIG],
           });
@@ -242,6 +242,7 @@ export function WalletProvider({ children }: WalletProviderProps) {
       const interval = setInterval(updateBalance, 30000); // Update every 30 seconds
       return () => clearInterval(interval);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.isConnected, state.address]);
 
   const value: WalletContextType = {
@@ -271,6 +272,9 @@ export function useWallet() {
 // Extend Window interface for TypeScript
 declare global {
   interface Window {
-    ethereum?: any;
+    ethereum?: ethers.Eip1193Provider & {
+      on<T extends unknown[]>(event: string, handler: (...args: T) => void): void;
+      removeListener<T extends unknown[]>(event: string, handler: (...args: T) => void): void;
+    };
   }
 }

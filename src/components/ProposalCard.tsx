@@ -3,7 +3,7 @@ import { Clock, Users, CheckCircle, XCircle, Calendar, Tag } from 'lucide-react'
 import { Proposal, ProposalResults } from '@/types';
 import { useContract } from '@/contexts/ContractProvider';
 import { useWallet } from '@/contexts/WalletProvider';
-import { formatTimeRemaining, formatDate, getProposalStatusColor, calculatePercentage } from '@/lib/utils';
+import { formatTimeRemaining, formatDate, getProposalStatusColor } from '@/lib/utils';
 import { LoadingSpinner } from './ui/LoadingSpinner';
 import { VotingPanel } from './VotingPanel';
 

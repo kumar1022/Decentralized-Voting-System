@@ -3,7 +3,6 @@ import { CheckCircle, XCircle, AlertTriangle } from 'lucide-react';
 import { Proposal } from '@/types';
 import { useContract } from '@/contexts/ContractProvider';
 import { Modal, ConfirmModal } from './ui/Modal';
-import { LoadingSpinner } from './ui/LoadingSpinner';
 
 interface VotingPanelProps {
   proposal: Proposal;

@@ -8,7 +8,12 @@ interface ResultsChartProps {
   proposalTitle: string;
 }
 
-export function ResultsChart({ results, proposalTitle }: ResultsChartProps) {
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: Array<{ name: string; value: number }>;
+}
+
+export function ResultsChart({ results }: ResultsChartProps) {
   const pieData = [
     { name: 'Yes', value: results.yesVotes, color: '#22c55e' },
     { name: 'No', value: results.noVotes, color: '#ef4444' },
@@ -22,7 +27,7 @@ export function ResultsChart({ results, proposalTitle }: ResultsChartProps) {
     },
   ];
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
+  const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
     if (active && payload && payload.length) {
       return (
         <div className="glass rounded-lg p-3 border border-white/20">

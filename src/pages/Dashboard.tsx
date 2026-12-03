@@ -5,7 +5,6 @@ import { useWallet } from '@/contexts/WalletProvider';
 import { Proposal } from '@/types';
 import { ProposalCard, ProposalCardSkeleton } from '@/components/ProposalCard';
 import { ProposalForm } from '@/components/ProposalForm';
-import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 
 export function Dashboard() {
   const { getActiveProposals, getAllProposals, getProposal, isAdmin } = useContract();
@@ -56,6 +55,7 @@ export function Dashboard() {
 
   useEffect(() => {
     fetchProposals();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
