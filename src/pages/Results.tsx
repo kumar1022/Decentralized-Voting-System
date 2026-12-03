@@ -55,6 +55,7 @@ export function Results() {
 
   useEffect(() => {
     fetchProposalsWithResults();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleProposalSelect = async (proposal: ProposalWithResults) => {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Users, UserPlus, UserMinus, Shield, Plus, Settings, BarChart3 } from 'lucide-react';
+import { Users, UserPlus, Shield, Plus, Settings, BarChart3 } from 'lucide-react';
 import { useContract } from '@/contexts/ContractProvider';
 import { useWallet } from '@/contexts/WalletProvider';
 import { isValidEthereumAddress } from '@/lib/utils';
@@ -11,14 +11,10 @@ export function AdminDashboard() {
   const { 
     registerVoter, 
     registerVoters, 
-    unregisterVoter, 
-    isRegisteredVoter, 
     isAdmin, 
     addAdmin, 
-    removeAdmin,
     getAllProposals,
     getActiveProposals,
-    endProposal,
     isLoading 
   } = useContract();
   const { address, isConnected } = useWallet();
